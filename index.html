@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" sizes="180x180" href="https://jaewoo263.github.io/hyunjin-studio/apple-touch-icon.png?v=2">
+<link rel="icon" href="data/icon-512.png">
+<meta name="apple-mobile-web-app-title" content="현진이의 작업실">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6f5f2">
+<script>window.SITE_LOCK=true</script>
+</head>
+<body>
+<title>현진이의 작업실</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 레이아웃: 위에 고정된 날짜·검색·탭 띠, 아래는 모바일 2열 표지 그리드 (서점 베스트 진열대처럼), 표지를 누르면 아래에서 올라오는 책 상세 창 */
+:root{
+  --bg:#f6f5f2; --card:#ffffff; --ink:#1b1b1b; --sub:#777777; --line:#e4e2dc; --chip:#ebe9e3;
+  --accent:#ff5a8c; --accent-ink:#ffffff; --hot:#ff3d6e; --down:#4a6fa5; --soon:#f0469f; --ok:#2f7d4f; --mute:#9a9893; --veil:rgba(20,16,18,.55);
+  --display:"Gowun Batang","Nanum Myeongjo",serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171416; --card:#221d20; --ink:#f1ecee; --sub:#a99fa4; --line:#352d31; --chip:#2e272b;
+  --accent:#ff6f9a; --accent-ink:#ffffff; --hot:#ff5c84; --down:#8fb0e0; --soon:#f46fb4; --ok:#6fc48f; --mute:#857b80; --veil:rgba(0,0,0,.7); color-scheme:dark}}
+/*pup-dark*/:root[data-theme="dark"] .pup{filter:invert(1) hue-rotate(180deg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pup{filter:invert(1) hue-rotate(180deg)}}
+:root[data-theme="dark"]{
+  --bg:#171416; --card:#221d20; --ink:#f1ecee; --sub:#a99fa4; --line:#352d31; --chip:#2e272b;
+  --accent:#ff6f9a; --accent-ink:#ffffff; --hot:#ff5c84; --down:#8fb0e0; --soon:#f46fb4; --ok:#6fc48f; --mute:#857b80; --veil:rgba(0,0,0,.7); color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:14px 10px}
+@font-face{font-family:'OmyuPretty';src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-01@1.0/omyu_pretty.woff2') format('woff2');font-display:swap}
+.brand{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}.brand:active{opacity:.5}
+.pup{width:36px;height:auto;flex:none;margin-left:-2px;margin-top:-4px}
+@media (prefers-reduced-motion:no-preference){.brand:hover .pup{transform:rotate(8deg) translateY(-2px);transition:transform .2s}}
+h1{font:400 30px/1.2 'OmyuPretty',var(--display);margin:0;letter-spacing:0}
+.datebox{display:flex;align-items:center;gap:6px}
+.datebox button{width:36px;height:36px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:18px;cursor:pointer}
+.datebox button:disabled{opacity:.35;cursor:default}
+.datebox input{height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card)}
+.note{font-size:13px;color:var(--sub)}
+.search{margin-left:auto;height:38px;border:1px solid var(--line);border-radius:19px;padding:0 16px;width:min(300px,100%);background:var(--card)}
+.tabs,.chips{display:grid;gap:6px;padding-block:0 10px}
+.tabs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}
+.chips{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:4px}
+.chips.sub{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
+.tabs button,.chips button{width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.tabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.tabs button{height:36px;padding:0 4px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chips button{height:28px;padding:0 3px;font-size:13px!important;border-radius:16px;border:0;background:var(--chip);font-size:14px;cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--bg)}
+.chips.sub button{height:26px;font-size:12px!important;padding:0 3px}
+main{padding-block:14px 64px}
+.meta{font-size:13px;color:var(--sub);margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.flag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--soon);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 12px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
+.card{display:block;position:relative;text-decoration:none;background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%}
+.thumb{position:relative;aspect-ratio:3/4;max-width:100%;border-radius:8px;overflow:hidden;background:var(--chip)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.thumb .ph{position:absolute;inset:0;overflow:hidden}
+.thumb img.blur{object-fit:cover;filter:blur(16px) saturate(1.1) brightness(.92);transform:scale(1.25)}
+.thumb img.fg{object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.18))}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:40px 12px 12px;color:#1f2a26}
+.cover b{font:700 16px/1.35 var(--display);text-wrap:balance;word-break:keep-all}
+.cover small{font-size:11px;opacity:.75}
+.rank{position:absolute;left:0;top:0;z-index:1;min-width:30px;height:30px;padding:0 7px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;display:grid;place-items:center;border-bottom-right-radius:8px;font-variant-numeric:tabular-nums}
+.rank.t3{background:var(--hot);color:#fff}
+.shop{font-size:12px;font-weight:700;margin-top:8px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name{font-size:14px;line-height:1.45;min-height:2.9em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px;word-break:keep-all}
+.big{margin-top:5px;font-weight:700;font-size:17px;line-height:1.3;font-variant-numeric:tabular-nums}
+.card .big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
+.up{color:var(--hot)} .down{color:var(--down)} .new{color:var(--soon)}
+.extra{font-size:12px;color:var(--sub);margin-top:3px}
+.card .extra{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.5em;line-height:1.5}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tag{font-size:11px;padding:1px 7px;border-radius:9px;background:var(--chip);color:var(--ink)}
+.tag.pink{background:color-mix(in srgb,var(--accent) 18%,var(--card));color:var(--ink)}
+.card:hover .name{text-decoration:underline}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.box .org{font-size:12px;color:var(--sub);font-weight:700}
+.box h3{margin:0;font:700 19px/1.35 var(--display);word-break:keep-all;text-wrap:balance}
+.box h4{margin:4px 0 0;font-size:13px;color:var(--sub);font-weight:700}
+.box .big{margin-top:0}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;margin:0}
+.dl dt{color:var(--sub)} .dl dd{margin:0;word-break:keep-all}
+.need{color:var(--mute);font-style:italic}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);font-size:13px;text-decoration:none;background:var(--bg);cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.check{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.ex{font-size:11px;font-weight:700;color:var(--soon)}
+.covers{display:grid;grid-auto-flow:column;grid-auto-columns:76px;gap:8px;overflow-x:auto;padding-bottom:4px}
+.covers a{text-decoration:none;font-size:11px;color:var(--sub);line-height:1.3}
+.covers .thumb{border-radius:5px;margin-bottom:3px}
+.list{margin:0;padding-left:18px;font-size:13px;display:grid;gap:3px}
+.list a{color:var(--ink)}
+.now{font-size:13px;background:color-mix(in srgb,var(--accent) 12%,var(--card));border-radius:8px;padding:6px 10px}
+.plat{font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;background:var(--ink);color:var(--bg)}
+a.issue:hover h3{text-decoration:underline}
+.autobox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.autobox .list{max-height:260px;overflow:auto}
+.poster{max-width:100%;border-radius:8px;border:1px solid var(--line);display:block;max-height:360px;object-fit:contain;background:var(--bg)}
+.wtable{width:100%;border-collapse:collapse;font-size:13px}
+.wtable td,.wtable th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.wtable th{color:var(--sub);font-weight:500}
+.wtable td:first-child{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.cmp{display:grid;gap:28px}
+.cmp h2{font:700 18px/1.3 var(--display);margin:0 0 10px;display:flex;gap:8px;align-items:baseline}
+.cmp h2 small{font:400 13px var(--body);color:var(--sub)}
+.empty{padding:56px 0;text-align:center;color:var(--sub)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table.mx{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}
+.mx th,.mx td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.mx th:first-child,.mx td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.mx thead th{color:var(--sub);font-weight:500}
+td.n1{background:color-mix(in srgb,var(--accent) 18%,var(--card))}
+td.n2{background:color-mix(in srgb,var(--accent) 38%,var(--card))}
+td.n3{background:color-mix(in srgb,var(--accent) 60%,var(--card));font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mon{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:84px}
+.mon.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mon b{font:700 15px var(--display)} .mon ul{margin:6px 0 0;padding-left:16px;font-size:13px}
+.toolbar{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:13px;color:var(--sub);flex-wrap:wrap}
+.toolbar select{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px}
+/* 책 상세 창 */
+.veil{position:fixed;inset:0;z-index:20;background:var(--veil);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:min(760px,100%);max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding-block:18px calc(28px + env(safe-area-inset-bottom,0px))}
+.sheet .x{position:sticky;top:0;float:right;width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer;z-index:2}
+.dhead{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
+.dhead h2{font:700 22px/1.35 var(--display);margin:0 0 6px;word-break:keep-all;text-wrap:balance}
+.dsec{margin-top:18px}
+.dsec h3{font-size:14px;margin:0 0 6px;color:var(--sub)}
+.lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px}
+.lockbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px;width:min(340px,100%);display:grid;gap:10px;justify-items:center;text-align:center}
+.lockbox h2{font:400 28px/1.2 'OmyuPretty',var(--display);margin:0}.lockbox p{margin:0;color:var(--sub);font-size:14px}
+.lockpup{width:64px}.lockbox input[type=password]{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.lockbox .btn{width:100%;height:42px;justify-content:center;font-size:15px}.lockmsg{min-height:1.2em;color:var(--hot)!important}
+.box.trend{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.box.trend .more{margin-top:8px;color:var(--accent);font-weight:700;font-size:14px}.box.trend:hover{border-color:var(--accent)}
+.tlist{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.6}.tlist li.need{color:var(--mute)}
+.cardsrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.cardsrow img{width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--card);border-radius:10px;border:1px solid var(--line);display:block}
+@media (max-width:600px){.cardsrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.pv.kb{height:min(85vh,900px)}
+.pv{width:100%;height:min(70vh,640px);border:1px solid var(--line);border-radius:10px;background:#fff;display:block}
+.dsec p{margin:0;white-space:pre-line;font-size:14px;line-height:1.75}
+.spark{display:flex;gap:4px;flex-wrap:wrap;font-size:12px}
+.spark span{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}
+@media (min-width:700px){.veil{align-items:center}.sheet{border-radius:18px}}
+@media (max-width:600px){header{position:static}.search{margin-left:0;width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.wide{grid-template-columns:1fr}.dhead{grid-template-columns:110px 1fr}.dhead h2{font-size:19px}}
+@media (max-width:600px){
+  .tabs,.chips,.chips.sub{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding-inline:max(16px,env(safe-area-inset-left,0px));scrollbar-width:none;gap:6px}
+  .tabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+  .tabs button,.chips button,.chips.sub button{flex:none;width:auto;padding:0 14px;scroll-snap-align:start;overflow:visible}
+  header{overflow:hidden}
+}
+/* 휴대폰: 참고 화면(베스트 아카이브) 꼴 */
+@media (max-width:600px){
+  :root{--link:#2f6fe4}
+  .top{flex-wrap:wrap;gap:8px 8px;padding-block:14px 8px}
+  .brand{font-size:21px!important;white-space:nowrap}
+  .pup{width:26px!important;margin-top:-2px!important}
+  .datebox{gap:4px;margin-left:auto}
+  .datebox button{width:32px;height:34px;font-size:16px;color:var(--link)}
+  .datebox input{height:34px;width:118px;padding:0 6px;font-size:14px}
+  #stored{flex-basis:100%;font-size:13px}
+  .search{flex-basis:100%;height:42px;border-radius:21px;font-size:15px}
+  .tabs button{height:44px;font-size:16px;padding:0 18px!important;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  .chips button{height:38px;font-size:15px!important;padding:0 16px!important;border-radius:19px;background:var(--chip)}
+  .chips.sub button{height:32px;font-size:14px!important}
+  .grid{gap:22px 12px}
+  .thumb{border-radius:12px}
+  .rank{min-width:34px;height:34px;font-size:16px;border-bottom-right-radius:12px;border-top-left-radius:12px}
+  .shop{font-size:14px;color:var(--ink);margin-top:10px}
+  .name{font-size:15px}
+  .card .big{font-size:18px}
+  .card .extra{font-size:13px}
+  .card .extra:last-of-type{display:none}
+}
+@media (max-width:600px) and (prefers-color-scheme: dark){:root:not([data-theme="light"]){--link:#7aa7ff}}
+
+/* 칸 색: 글씨는 검정, 고른 칸은 보라 */
+:root{--sel:#7b5cff}
+.tabs button,.chips button{color:var(--ink)}
+.chips button.on{background:var(--sel)!important;border-color:var(--sel)!important;color:#fff!important}
+.tabs button.on{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+.thumb .rank{display:none}
+@media (prefers-reduced-motion:no-preference){.card .thumb{transition:transform .15s}.card:hover .thumb{transform:translateY(-2px)}}
+</style>
+
+<script>function hjReload(){window.scrollTo(0,0);document.body.style.transition='opacity .15s';document.body.style.opacity='.35';setTimeout(function(){location.replace(location.pathname+'?r='+Date.now())},150)}</script>
+<header>
+  <div class="top pad">
+    <h1 class="brand" role="button" tabindex="0" title="새로고침" onclick="hjReload()" onkeydown="if(event.key==='Enter')hjReload()">현진이의 작업실<img class="pup" src="data/pup.png" alt=""></h1>
+    <div class="datebox">
+      <button id="prev" aria-label="이전 날짜">‹</button>
+      <input id="date" type="date" aria-label="날짜">
+      <button id="next" aria-label="다음 날짜">›</button>
+    </div>
+    <span class="note" id="stored"></span>
+    <input class="search" id="q" type="search" placeholder="작가·출판사·제목·키워드 (전체 기간)" aria-label="검색">
+  </div>
+  <nav class="tabs pad" id="tabs"></nav>
+  <div class="chips pad" id="chips"></div>
+  <div class="chips sub pad" id="chips2" hidden></div>
+</header>
+<main class="pad" id="main"><div class="empty">데이터를 불러오는 중…</div></main>
+<div class="veil" id="veil" hidden><div class="sheet pad" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const TABS=[['market','시장동향'],['pub','출판사'],['author','작가 분석'],['grant','지원사업'],['contest','공모전'],['news','소식/행사'],['issue','이슈'],['me','내 소식']];
+const CATS=['0~3세','4~7세','유아그림책','초등그림책','0~100세 그림책','성인그림책','그림에세이','컬러링북'];
+const CAT_NOTE={'0~3세':'교보·알라딘 유아 > 0~3세 · 순위: 예스24 0-3세','4~7세':'교보·알라딘 유아 > 4~7세 · 순위: 예스24 4-6세 우리나라·다른나라 그림책','유아그림책':'교보 유아그림책·알라딘 그림책 · 순위: 예스24 유아 그림책','초등그림책':'교보 어린이문학·알라딘 어린이 그림책 · 순위: 예스24 어린이 그림/동화책','0~100세 그림책':'교보 0세부터100세그림책·알라딘 100세 그림책 · 순위: 예스24 100세 그림책','성인그림책':'서점 분야 없음 · 예스24 "어른을 위한 그림책"·"성인 그림책" 검색 결과를 판매지수 순으로','그림에세이':'알라딘 사진/그림 에세이 · 순위: 예스24 그림 에세이','컬러링북':'순위: 예스24 드로잉/컬러링북'};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const st=Object.assign({tab:'market',chip:{}},store.get('pba-state',{}));st.q='';
+let IDX={dates:[]},MAN={books:[],authors:[],grants:[],contests:[],news:[],trends:[],publishers:[],tags:[],author_categories:[]};const SNAPS={},BOOK={};let BOOKCARDS={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const need=v=>(v===''||v==null||(Array.isArray(v)&&!v.length))?'<span class="need">확인 필요</span>':esc(Array.isArray(v)?v.join(', '):v);
+const T0=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TODAY=ymd(T0);
+function dday(s){if(!s)return null;const n=Math.round((new Date(s+'T00:00:00')-T0)/864e5);return n>0?'D-'+n:n===0?'D-DAY':'마감'}
+const chip=(k,d)=>st.chip[k]??d;
+function save(){store.set('pba-state',{tab:st.tab,chip:st.chip})}
+let KEY=null;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(buf){const a=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},KEY,a.slice(12))}
+async function getJSON(u){if(window.SITE_LOCK){const r=await fetch(u+'.enc',{cache:'no-store'});if(!r.ok)throw new Error(u);return JSON.parse(new TextDecoder().decode(await dec(await r.arrayBuffer())))}
+  const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(u);return r.json()}
+async function encImgs(root){if(!window.SITE_LOCK)return;for(const im of root.querySelectorAll('img[data-enc]')){try{const r=await fetch(im.dataset.enc+'.enc');const b=new Blob([await dec(await r.arrayBuffer())]);const u=URL.createObjectURL(b);im.src=u;im.closest('a')&&(im.closest('a').href=u)}catch(e){}}}
+async function unlock(){const L=await (await fetch('data/lock.json',{cache:'no-store'})).json();
+  const tryKey=async k=>{KEY=k;try{const t=new TextDecoder().decode(await dec(b64(L.check)));return t==='hyunjin-ok'}catch(e){return false}};
+  try{const saved=localStorage.getItem('hj-key-'+L.salt);if(saved&&await tryKey(await crypto.subtle.importKey('raw',b64(saved),'AES-GCM',true,['decrypt'])))return}catch(e){}
+  const box=document.createElement('div');box.className='lock';box.innerHTML=`<form class="lockbox"><img src="data/pup.png" alt="" class="lockpup"><h2>현진이의 작업실</h2><p>비밀번호를 넣어 주세요</p><input id="lockpw" type="password" autocomplete="current-password" aria-label="비밀번호"><button class="btn pri" type="submit">열기</button><p class="lockmsg" id="lockmsg"></p></form>`;
+  document.body.appendChild(box);$('#lockpw').focus();
+  await new Promise(done=>{box.querySelector('form').onsubmit=async e=>{e.preventDefault();$('#lockmsg').textContent='여는 중…';
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('#lockpw').value),'PBKDF2',false,['deriveKey']);
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(L.salt),iterations:L.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt']);
+    if(await tryKey(k)){{try{const raw=new Uint8Array(await crypto.subtle.exportKey('raw',k));localStorage.setItem('hj-key-'+L.salt,btoa(String.fromCharCode(...raw)))}catch(e){}}box.remove();done()}
+    else $('#lockmsg').textContent='비밀번호가 맞지 않습니다. 다시 넣어 주세요.'}})}
+async function snap(d){if(!SNAPS[d]){try{SNAPS[d]=await getJSON('data/snap/'+d+'.json')}catch(e){SNAPS[d]={date:d,market:[]}}}return SNAPS[d]}
+async function book(id){if(!(id in BOOK)){try{BOOK[id]=await getJSON('data/books/'+id+'.json')}catch(e){BOOK[id]=null}}return BOOK[id]}
+const upto=a=>(a||[]).filter(x=>!x.added||x.added<=st.date);
+const y24img=id=>id?`https://image.yes24.com/goods/${id}/XL`:'';
+const y24url=id=>`https://www.yes24.com/product/goods/${id}`;
+const pubMatch=(a,b)=>a&&b&&(a===b||a.includes(b)||b.includes(a));
+
+/* 표지: 이미지가 없거나 못 불러오면 제목으로 만든 색 표지 */
+const HUES=[340,352,8,24,300,318,200,150];
+function cover(t,sub){let h=0;for(const c of t||'')h=(h*31+c.charCodeAt(0))>>>0;const hue=HUES[h%HUES.length];
+  return `<div class="cover" style="background:linear-gradient(160deg,hsl(${hue} 70% 88%),hsl(${(hue+20)%360} 55% 76%))"><b>${esc(t)}</b><small>${esc(sub||'')}</small></div>`}
+function thumb(title,sub,img,badge){return `<div class="thumb">${cover(title,sub)}${img?`<span class="ph"><img class="blur" src="${esc(img)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer"><img class="fg" src="${esc(img)}" alt="${esc(title)} 표지" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}${badge||''}</div>`}
+
+function change(b){let s,c;if(b.prev==null){s='NEW';c='new'}else if(b.prev>b.rank){s='▲'+(b.prev-b.rank);c='up'}else if(b.prev<b.rank){s='▼'+(b.rank-b.prev);c='down'}else{s='유지';c=''}
+  const d=b.days_top10??b.weeks_top10;if(d>=2)s+=` · ${d}일째 TOP10`;return `<div class="big ${c}">${s}</div>`}
+const num=n=>n?Number(n).toLocaleString():'-';
+const ym=d=>(d||'').replace(/(\d{4})년\s*(\d{2})월.*/,'$1.$2');
+function marketCard(b,s,note,kind){const L=kind||b.list||'best';
+  const big=L==='new'?`<div class="big new">${esc(ym(b.pubdate)||'날짜 미상')} 출간</div>`:L==='sales'||L==='pubbest'?`<div class="big">판매지수 ${num(b.sales)}</div>`:change(b);
+  const mv=b.prev==null?' · NEW':b.prev>b.rank?' · ▲'+(b.prev-b.rank):b.prev<b.rank?' · ▼'+(b.rank-b.prev):'';
+  const sub=L==='best'?`판매지수 ${num(b.sales)}`:L==='sales'?`${esc(ym(b.pubdate))} 출간${mv}`:L==='pubbest'?`${esc(ym(b.pubdate))} 출간`:`판매지수 ${num(b.sales)}`;
+  const open=!b.yes24&&b.kyobo_url?`<a class="card" href="${esc(b.kyobo_url)}" target="_blank" rel="noopener" style="text-decoration:none">`:`<button class="card" data-book="${esc(b.yes24||'')}" data-cat="${esc(b.cat||'')}" data-list="${esc(b.list||'')}">`;
+  const close=!b.yes24&&b.kyobo_url?'</a>':'</button>';
+  return `${open}${thumb(b.title,b.author,b.cover||y24img(b.yes24),`<span class="rank${b.rank<=3?' t3':''}">${b.rank}</span>`)}
+  <div class="shop">${esc(b.publisher)}</div><div class="name">${esc(b.title)}</div>${big}
+  <div class="extra">${esc(b.author)}</div><div class="extra">${sub}</div><div class="extra">${esc(b.store_note||note||((b.cat||b.age||'')+' · '+(s.sample?'샘플':'예스24')+' · '+s.date))}</div>${close}`}
+function libCard(b){return `<div class="card">${thumb(b.title,b.author,b.cover,`<span class="rank${b.rank<=3?' t3':''}">${b.rank}</span>`)}<div class="shop">${esc(b.publisher)}</div><div class="name">${esc(b.title)}</div><div class="big">대출 ${Number(b.loans).toLocaleString()}회</div><div class="extra">${esc(b.author)}</div></div>`}
+
+function bookCard(b){const same=b.same_author===true?'글그림 같음':b.same_author===false?'글·그림 따로':'';
+  const info=[b.reader,b.origin,b.career,same].filter(Boolean).join(' · ');
+  return `<button class="card" ${b.yes24?`data-book="${esc(b.yes24)}"`:''}>${thumb(b.title,b.author,b.cover||y24img(b.yes24))}<div class="shop">${esc(b.publisher)}</div><div class="name">${esc(b.title)}</div>
+  <div class="big">${b.month?esc(b.month.replace('-','.'))+' 출간':'<span class="need" style="font-size:14px">출간월 확인 필요</span>'}</div>
+  <div class="tags">${(b.tags&&b.tags.length?b.tags:['주제 미분류']).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+  <div class="extra">${esc(b.author)}</div>${info?`<div class="extra">${esc(info)}</div>`:''}${b.award?`<div class="extra">🏅 ${esc(b.award)}</div>`:''}</button>`}
+
+function link(u,t){return u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t||'공고 열기'} ↗</a>`:'<span class="need" style="font-size:13px">링크 추가 필요</span>'}
+function checked(x){return x.checked?`<span class="note">확인 ${esc(x.checked)}</span>`:''}
+
+function grantStatus(g){if(g.end&&g.end<TODAY)return'마감';if(g.start&&g.start>TODAY)return'예정';if(g.end)return'접수 중';if(/상시/.test(g.when))return'접수 중';return'예정'}
+function grantCard(g){const dd=dday(g.end);const ck=store.get('pba-ok',{})[g.name];
+  const big=dd?`<div class="big ${dd!=='마감'&&(dd==='D-DAY'||parseInt(dd.slice(2))<=7)?'up':''}">${dd}${g.support&&g.support.length<26?' · '+esc(g.support):''}</div>`:`<div class="big" style="font-size:15px">${esc(g.when||'일정 확인 필요')}</div>`;
+  return `<div class="box"><div class="org">${g.org?esc(g.org):'<span class="need">기관 확인 필요</span>'} · ${grantStatus(g)}</div><h3>${esc(g.name)}</h3>${big}
+  <dl class="dl"><dt>대상</dt><dd>${need(g.target)}</dd><dt>지원</dt><dd>${need(g.support)}</dd>
+  <dt>접수</dt><dd>${g.start||g.end?esc((g.start||'')+' ~ '+(g.end||'')):need(g.when)}</dd>${g.note?`<dt>메모</dt><dd>${esc(g.note)}</dd>`:''}</dl>
+  <div class="row2"><label class="check"><input type="checkbox" data-ok="${esc(g.name)}" ${ck?'checked':''}> 내가 신청할 수 있음</label>${link(g.link)}</div>${checked(g)}</div>`}
+
+function contestCard(c){const dd=dday(c.deadline&&c.deadline>=TODAY?c.deadline:'');
+  const big=dd?`<div class="big ${parseInt(dd.slice(2))<=14?'up':''}">${dd}${c.prize?' · '+esc(c.prize.split('(')[0].slice(0,40)):''}</div>`:`<div class="big" style="font-size:15px">${esc(c.when||'마감일 확인 필요')}</div>`;
+  const w=(c.winners||[]);
+  return `<div class="box"><div class="org">${esc(c.host)} · ${esc(c.part||'')}</div><h3>${esc(c.name)}</h3>${big}
+  ${c.poster_url?`<a href="${esc(c.notice_url||c.poster_url)}" target="_blank" rel="noopener"><img class="poster" src="${esc(c.poster_url)}" alt="${esc(c.name)} 공고 포스터" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('a').remove()"></a>`:''}
+  <dl class="dl"><dt>응모 자격</dt><dd>${need(c.qualify)}</dd><dt>상금·선인세</dt><dd>${need(c.prize)}</dd><dt>마감</dt><dd>${c.deadline?esc(c.deadline):''} ${esc(c.when||'')}</dd>${c.note?`<dt>메모</dt><dd>${esc(c.note)}</dd>`:''}</dl>
+  <h4>최근 수상 기록</h4>${w.length?`<div style="overflow-x:auto"><table class="wtable"><tr><th>연도</th><th>상</th><th>수상작</th><th>작가</th></tr>${w.map(x=>`<tr><td>${esc(x.year??'?')}</td><td>${esc(x.prize||'')}</td><td>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</td><td>${esc(x.author||'')}</td></tr>`).join('')}</table></div>`:'<span class="need" style="font-size:13px">수상 기록 확인 필요</span>'}
+  <div class="row2">${link(c.notice_url||c.link,'공고 원문')}${checked(c)}</div></div>`}
+
+async function nowRanked(name){const s=await snap(IDX.dates[IDX.dates.length-1]);return (s.market||[]).filter(b=>b.author&&b.author.includes(name))}
+function authorCard(a,ranked){const s=a.style||{};const books=a.books||[];const pn=(MAN.pub_news||[]).filter(x=>x.author&&(x.author===a.name||x.author.includes(a.name)));
+  return `<div class="box"><div class="tags">${(a.categories||[]).map(c=>`<span class="tag pink">${esc(c)}</span>`).join('')}${a.example?'<span class="ex">예시</span>':''}</div>
+  <h3>${esc(a.name)}</h3>${a.why?`<div style="font-size:14px">${esc(Object.values(a.why).join(' '))}</div>`:''}
+  ${(()=>{const l=pbmBooks(b=>[b['그림작가'],b['글작가']].some(v=>v&&v.replace(/\s/g,'').includes(a.name.replace(/\s/g,''))));return l.length?`<div class="now">📚 그림책박물관 새 책: ${l.map(b=>`<a href="#" data-pbm="${esc(b.id)}"><b>『${esc(b.title)}』</b></a> ${esc(b['출판사']||'')} ${esc(b['발행일']||'')}`).join(' · ')}</div>`:''})()}
+  ${ranked&&ranked.length?`<div class="now">📈 지금 예스24 TOP20: ${ranked.map(b=>`<b>『${esc(b.title)}』</b> ${esc(b.cat)} ${b.rank}위`).join(' · ')}</div>`:''}
+  ${books.length?`<h4>작업 (표지)</h4><div class="covers">${books.map(b=>`<a href="${b.yes24_id?y24url(b.yes24_id):'#'}" ${b.yes24_id?`data-book="${esc(b.yes24_id)}"`:''}>${thumb(b.title,'',y24img(b.yes24_id))}${esc(b.title)}${b.year?' ('+esc(b.year)+')':''}</a>`).join('')}</div>`:''}
+  <h4>그림체·화법</h4><dl class="dl"><dt>재료</dt><dd>${need(s.materials)}</dd><dt>색</dt><dd>${need(s.colors)}</dd><dt>선</dt><dd>${need(s.line)}</dd><dt>여백</dt><dd>${need(s.space)}</dd><dt>서사</dt><dd>${need(s.narrative)}</dd><dt>화법</dt><dd>${need(s.voice)}</dd><dt>키워드</dt><dd>${need(s.keywords)}</dd></dl>
+  ${a.awards&&a.awards.length?`<h4>수상</h4><ul class="list">${a.awards.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${a.overseas?`<h4>해외</h4><div style="font-size:13px">${esc(a.overseas)}</div>`:''}
+  ${a.activities&&a.activities.length?`<h4>활동·강연·전시</h4><ul class="list">${a.activities.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${pn.length?`<h4>출판사 SNS에서 본 활동</h4><ul class="list">${pn.map(x=>`<li><span class="note">${esc(x.date||'')} · ${esc(x.publisher)} ${esc(x.platform||'')}</span> <span class="tag">${esc(x.kind||'')}</span> <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join('')}</ul>`:''}
+  ${(()=>{const an=autoAuthor(a.name);return an.length?`<h4>🆕 최근 기사 (자동)</h4><ul class="list">${an.map(x=>`<li><span class="note">${esc(x.date)} · ${esc(x.source||'')}</span> <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join('')}</ul>`:''})()}
+  ${a.news&&a.news.length?`<h4>주목할 소식</h4><ul class="list">${a.news.map(x=>`<li><span class="note">${esc(x.date||'')}</span> ${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</li>`).join('')}</ul>`:''}
+  <div class="row2"><div>${(a.sns||[]).map(x=>link(x.url,x.kind==='instagram'?'인스타그램':x.kind==='youtube'?'유튜브':x.kind==='blog'?'블로그':'누리집')).join(' ')||'<span class="need" style="font-size:13px">SNS 주소 확인 필요</span>'}</div>${checked(a)}</div>
+  <div class="big" style="font-size:15px">💡 ${a.hint?esc(a.hint):'<span class="need">나에게 주는 힌트</span>'}</div></div>`}
+
+const PLAT_ICON={'스레드':'@','인스타그램':'◎','페이스북':'f','틱톡':'♪','유튜브':'▶','X':'𝕏','기사':'📰','SNS':'◎','서점':'📚','블로그':'✎','행사':'🎤'};
+function issueCard(x){const sig=x.views?`조회 ${Number(x.views).toLocaleString()}${x.likes?' · 좋아요 '+Number(x.likes).toLocaleString():''}${x.comments?' · 댓글 '+Number(x.comments).toLocaleString():''}`:(x.signal||'');
+  return `<a class="box issue" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none">
+  <div class="row2" style="justify-content:flex-start"><span class="plat">${PLAT_ICON[x.platform]||'•'} ${esc(x.platform)}</span>${x.kind==='논쟁'?'<span class="tag pink">🔥 논쟁</span>':x.kind?`<span class="tag">${esc(x.kind)}</span>`:''}<span class="note">${esc(x.date||'')}</span></div>
+  ${x.thumb?`<img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:100%;border-radius:8px;aspect-ratio:16/9;object-fit:cover">`:''}
+  <h3>${esc(x.title)}</h3>${x.summary?`<div style="font-size:14px">${esc(x.summary)}</div>`:''}
+  ${x.books&&x.books.length?`<div class="tags">${x.books.map(b=>`<span class="tag">『${esc(b)}』</span>`).join('')}</div>`:''}
+  <div class="row2"><span class="note">${esc(x.account||'')}${sig?' · '+esc(sig):''}</span><span class="btn">게시물 보기 ↗</span></div></a>`}
+
+function autoItems(kind){const m=new Map();for(const d of IDX.dates.filter(x=>x<=st.date)){const a=(SNAPS[d]||{}).auto;if(!a)continue;const l=kind==='authors'?Object.values(a.authors||{}).flat():(a[kind]||[]);for(const x of l)if(x.url&&!m.has(x.url))m.set(x.url,x)}
+  return [...m.values()].sort((p,q)=>String(q.date).localeCompare(String(p.date)))}
+function autoAuthor(name){const m=new Map();for(const d of IDX.dates.filter(x=>x<=st.date)){const l=(((SNAPS[d]||{}).auto||{}).authors||{})[name]||[];for(const x of l)if(!m.has(x.url))m.set(x.url,x)}return [...m.values()]}
+function autoBlock(kind,title){const l=[...pbmAuto(kind),...autoItems(kind)].sort((p,q)=>String(q.date).localeCompare(String(p.date))).slice(0,15);if(!l.length)return '';
+  return `<section class="autobox"><p class="meta"><b style="color:var(--ink)">🆕 ${title}</b> · 매일 오전 6시 구글 뉴스·그림책박물관에서 자동 수집 · ${l.length}건</p><ul class="list">${l.map(x=>`<li><span class="note">${esc(x.date)} · ${esc(x.source||'')}</span> <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join('')}</ul></section>`}
+function newsCard(n){return `<div class="box"><div class="org">${esc(n.kind)} · ${esc(n.date)}</div><h3>${esc(n.title)}</h3><div>${esc(n.body)}</div><div class="row2">${n.link?link(n.link,'보기'):''}${checked(n)}</div></div>`}
+function trendCard(t){const more=t.summary||t.points;return `<button class="box trend" data-trend="${esc(t.title)}"><div class="org">흐름 메모 · ${esc(t.added)}${t.sources&&t.sources.length?` · 출처 ${t.sources.length}`:''}</div><h3>${esc(t.title)}</h3><div>${esc(t.summary||t.body)}</div><div class="more">자세히 보기 ›</div></button>`}
+function trendBooks(t){const kw=(t.keywords||[]).filter(Boolean);if(!kw.length)return [];const seen=new Map();
+  for(const dt of IDX.dates){const S=SNAPS[dt];if(!S)continue;const all=[...(S.market||[])];for(const p of Object.values(S.publishers||{}))for(const k of ['best','new'])all.push(...((p&&p[k])||[]));
+    for(const b of all){if(!b||!b.title)continue;const hay=(b.title+' '+(b.cat||'')).replace(/\s/g,'');if(!kw.some(k=>hay.includes(String(k).replace(/\s/g,''))))continue;const key=b.yes24||b.kyobo||b.title;const o=seen.get(key);if(!o||(+b.sales||0)>(+o.sales||0))seen.set(key,b)}}
+  return [...seen.values()].sort((a,b)=>(+b.sales||0)-(+a.sales||0)).slice(0,12)}
+async function openTrend(title){const t=(MAN.trends||[]).find(x=>x.title===title);if(!t)return;const sh=$('#sheet');$('#veil').hidden=false;document.body.style.overflow='hidden';
+  sh.innerHTML='<div class="empty">불러오는 중…</div>';await Promise.all(IDX.dates.map(snap));const bk=trendBooks(t);
+  const ys=q=>'https://www.yes24.com/product/search?domain=BOOK&query='+encodeURIComponent(q);
+  sh.innerHTML=`<button class="x" aria-label="닫기" onclick="closeBook()">✕</button>
+  <div class="org">흐름 메모 · ${esc(t.added||'')}${t.checked?` · ${esc(t.checked)} 확인`:''}</div><h2 style="margin:6px 0 10px">${esc(t.title)}</h2>
+  <p>${esc(t.summary||t.body||'')}</p>
+  ${t.points&&t.points.length?`<div class="dsec"><h3>핵심 내용</h3><ul class="tlist">${t.points.map(x=>`<li${/^확인 필요/.test(x)?' class="need"':''}>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  ${t.examples&&t.examples.length?`<div class="dsec"><h3>이 흐름의 예가 되는 책</h3><ul class="tlist">${t.examples.map(e=>`<li><a href="${ys(e.title)}" target="_blank" rel="noopener"><b>${esc(e.title)}</b></a> <span class="note">${esc([e.author,e.publisher,e.year].filter(v=>v&&!/미확인/.test(v)).join(' · '))}</span>${e.why?`<br><span class="note">${esc(e.why)}</span>`:''}</li>`).join('')}</ul></div>`:''}
+  ${bk.length?`<div class="dsec"><h3>작업실 자료에서 찾은 책 <span class="note">${bk.length}권 · 낱말: ${esc((t.keywords||[]).join(', '))}</span></h3><div class="grid">${bk.map(b=>marketCard(b,SNAPS[IDX.dates[IDX.dates.length-1]]||{date:''})).join('')}</div></div>`:t.keywords&&t.keywords.length?`<div class="dsec"><h3>작업실 자료에서 찾은 책</h3><p class="note">지금까지 쌓인 순위 자료에는 '${esc(t.keywords.join(', '))}' 낱말이 든 책이 없습니다.</p></div>`:''}
+  ${t.watch?`<div class="dsec"><h3>앞으로 볼 것</h3><p>${esc(t.watch)}</p></div>`:''}
+  ${t.sources&&t.sources.length?`<div class="dsec"><h3>출처</h3><ul class="tlist">${t.sources.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a> <span class="note">${esc([x.org,x.date].filter(v=>v&&!/미확인/.test(v)).join(' · '))}</span></li>`).join('')}</ul></div>`:'<p class="note">아직 출처를 정리하지 않은 메모입니다.</p>'}`;
+  sh.scrollTop=0}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-trend]');if(!c)return;e.preventDefault();openTrend(c.dataset.trend)});
+
+/* ---------- 책 상세 창 ---------- */
+async function openBook(id,cat,lst){
+  const sh=$('#sheet');$('#veil').hidden=false;document.body.style.overflow='hidden';sh.innerHTML='<div class="empty">불러오는 중…</div>';
+  const d=await book(id);await Promise.all(IDX.dates.map(snap));
+  let b=null;const hist=[];
+  for(const dt of IDX.dates){for(const x of SNAPS[dt].market||[]){if(x.yes24===id){b=x;if((!cat||x.cat===cat)&&(x.list||'best')===(lst||'best'))hist.push([dt,x.cat,x.rank])}}}
+  if(!b&&MAN.me){const k=(MAN.me.books||[]).find(x=>x.yes24===id);if(k)b={title:k.title,author:k.credit,publisher:k.publisher}}
+  if(!b){for(const a of MAN.authors)for(const k of a.books||[])if(k.yes24_id===id)b={title:k.title,author:a.name,publisher:k.publisher,pubdate:k.year}}
+  b=b||{title:'',author:'',publisher:''};
+  const spec=[d&&d.pubdate||b.pubdate,d&&d.pages&&d.pages+'쪽',d&&d.size,d&&d.isbn&&'ISBN '+d.isbn].filter(Boolean).join(' · ');
+  const L=(d&&d.links)||{yes24:y24url(id)};
+  sh.innerHTML=`<button class="x" aria-label="닫기" onclick="closeBook()">✕</button>
+  <div class="dhead"><div>${thumb(b.title,b.author,y24img(id))}</div><div><h2>${esc(b.title)}</h2>
+  <div>${esc(b.author)}</div><div class="note">${esc(b.publisher)}${spec?' · '+esc(spec):''}</div>
+  ${b.rating?`<div class="note">예스24 평점 ${esc(b.rating)}${b.reviews?' · 리뷰 '+esc(b.reviews):''}</div>`:''}
+  <div class="row2" style="justify-content:flex-start;margin-top:10px">
+   <a class="btn pri" href="https://www.yes24.com/Product/Viewer/Preview/${esc(id)}" target="_blank" rel="noopener">📖 미리보기 크게 ↗</a>
+   <a class="btn" href="https://www.picturebook-museum.com/search/list?searchKeyword=${encodeURIComponent(b.title.replace(/\s*\(.*?\)\s*/g,''))}" target="_blank" rel="noopener">그림책박물관 ↗</a>
+   <a class="btn" href="${esc(L.yes24||y24url(id))}" target="_blank" rel="noopener">예스24 ↗</a>
+   ${L.kyobo?`<a class="btn" href="${esc(L.kyobo)}" target="_blank" rel="noopener">교보문고 ↗</a>`:''}
+   ${L.aladin?`<a class="btn" href="${esc(L.aladin)}" target="_blank" rel="noopener">알라딘 ↗</a>`:''}
+   <a class="btn" href="https://www.google.com/search?q=${encodeURIComponent((b.publisher||'')+' '+b.title+' 미리보기')}" target="_blank" rel="noopener">출판사 미리보기 찾기 ↗</a></div></div></div>
+  ${snsSection(b)}
+  <div class="dsec"><h3>책 속 보기</h3>
+   ${!d||d.has_preview!==false?`<iframe class="pv" src="https://www.yes24.com/Product/Viewer/Preview/${esc(id)}" title="${esc(b.title)} 미리보기" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+   <p class="note">예스24에 출판사가 올린 미리보기를 이 창 안에 그대로 띄웁니다. 안 보이면 위 '미리보기 크게'를 누르세요.</p>`:'<p class="note">이 책은 예스24 미리보기가 없습니다.</p>'}
+   <div class="covers" style="grid-auto-columns:120px;margin-top:10px">${['','BACK/','SIDE/'].map((k,i)=>`<a href="https://image.yes24.com/goods/${esc(id)}/${k}XL" target="_blank" rel="noopener"><div class="thumb"><img src="https://image.yes24.com/goods/${esc(id)}/${k}XL" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('a').remove()"></div>${['앞표지','뒤표지','책등'][i]}</a>`).join('')}</div></div>
+  ${(()=>{const k=pbmBooks(x=>pbmMatch(x,b.title))[0];if(!k)return '';const r=(n,v)=>v&&v.length?`<dt>${n}</dt><dd>${esc([].concat(v).join(', '))}</dd>`:'';
+    return `<section class="box" style="margin:16px 0"><h4>📚 그림책박물관 정보</h4><dl class="dl">${r('주제어',k['주제어'])}${r('연령',k['연령별'])}${r('추천',k['추천내역'])}${r('수상',k['수상내역'])}${r('시리즈',k['시리즈'])}${r('박물관 등록',k['등록일'])}</dl><div class="row2" style="justify-content:flex-start"><a class="btn" href="#" data-pbm="${esc(k.id)}">보도자료·책 내용 보기</a> <a class="btn" href="${esc(k.url)}" target="_blank" rel="noopener">그림책박물관 ↗</a></div></section>`})()}
+  ${(()=>{const cs=(BOOKCARDS[(d&&d.isbn)||b.isbn||'']||[]);if(!cs.length)return '';const ky=cs.some(u=>/^https?:/.test(u));
+   return `<div class="dsec"><h3>북카드 <span class="note">${cs.length}장</span></h3><div class="cardsrow">${cs.map((u,k)=>/^https?:/.test(u)
+    ?`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="북카드 ${k+1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('a').remove()"></a>`
+    :window.SITE_LOCK?`<a href="#" target="_blank" rel="noopener"><img data-enc="${esc(u)}" alt="북카드 ${k+1}"></a>`:`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="북카드 ${k+1}" loading="lazy"></a>`).join('')}</div>
+   ${ky?`<p class="note">출처: 교보문고 북카드${L.kyobo?` · <a href="${esc(L.kyobo)}" target="_blank" rel="noopener">교보문고에서 보기 ↗</a>`:''}. 그림을 누르면 크게 열립니다.</p>`:''}</div>`})()}
+  ${hist.length?`<div class="dsec"><h3>순위 기록</h3><div class="spark">${hist.map(h=>`<span>${h[0].slice(5)} ${esc(h[1])} <b>${h[2]}위</b></span>`).join('')}</div></div>`:''}
+  ${d?`${d.intro?`<div class="dsec"><h3>책 소개</h3><p>${esc(d.intro)}</p></div>`:''}
+  ${d.pub_review?`<div class="dsec"><h3>출판사 리뷰</h3><p>${esc(d.pub_review)}</p></div>`:''}
+  ${d.author_info?`<div class="dsec"><h3>작가 소개</h3><p>${esc(d.author_info)}</p></div>`:''}
+  <p class="note" style="margin-top:16px">책 정보 출처: 예스24 상품 화면 (${esc(d.fetched||'')} 확인). 미리보기 쪽은 저작권 때문에 복사하지 않고 서점·출판사 미리보기로 연결합니다.</p>`
+  :'<p class="note">상세 정보를 아직 받지 않은 책입니다. 위 단추로 서점 화면을 열어 보세요.</p>'}`;
+  sh.scrollTop=0;encImgs(sh)}
+const ROLE=/(글그림|글·그림|그림|글|저|지음|역|옮김|번역|원작|기획|사진|엮음|감수|편)$/;
+function people(str){const out=[];for(let part of String(str||'').split(/[\/,]/)){part=part.trim();if(!part)continue;
+  const m=part.match(/^(.*?)\s*(글그림|글·그림|그림|글|저|지음|역|옮김|번역|원작|기획|사진|엮음|감수|편)?$/);const name=(m?m[1]:part).replace(/\s*외\s*\d*명?$/,'').trim();
+  const role=m&&m[2]?m[2]:'';if(name&&!out.some(x=>x.name===name))out.push({name,role})}return out}
+function snsLinks(list,fallbackQ){const lab={instagram:'인스타그램',youtube:'유튜브',blog:'블로그',site:'누리집',facebook:'페이스북',x:'X',threads:'스레드',publisher_sns:'출판사 SNS'};
+  const got=(list||[]).filter(x=>x&&x.url);if(got.length)return got.map(x=>link(x.url,lab[x.kind]||'SNS')).join(' ');
+  return `<a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(fallbackQ)}" target="_blank" rel="noopener">SNS 찾아보기 ↗</a>`}
+function pubSns(name){const ps=MAN.publisher_sns||[];const p=ps.find(x=>pubMatch(name,x.name));if(!p)return [];
+  return ['instagram','site','blog','youtube','facebook','x'].filter(k=>p[k]).map(k=>({kind:k,url:p[k]}))}
+function personSns(name){if(MAN.me&&MAN.me.name===name)return (MAN.me.profile||{}).sns||[];const a=(MAN.authors||[]).find(x=>x.name===name);return a?a.sns||[]:[]}
+function snsSection(b){const ps=people(b.author);
+  return `<div class="dsec"><h3>출판사·작가 SNS</h3><dl class="dl" style="row-gap:8px;align-items:center">
+  <dt>출판사</dt><dd>${esc(b.publisher||'')} &nbsp;${snsLinks(pubSns(b.publisher),(b.publisher||'')+' 출판사 인스타그램')}</dd>
+  ${ps.map(x=>`<dt>${esc(x.role||'작가')}</dt><dd>${esc(x.name)} &nbsp;${snsLinks(personSns(x.name),x.name+' 그림책 작가 인스타그램')}</dd>`).join('')}</dl>
+  <p class="note">확인된 공식 주소는 바로 가고, 모르는 곳은 '찾아보기'로 검색을 엽니다.</p></div>`}
+function closeBook(){$('#veil').hidden=true;document.body.style.overflow=''}
+$('#veil').onclick=e=>{if(e.target.id==='veil')closeBook()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeBook()});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-book]');if(!c||!c.dataset.book)return;e.preventDefault();openBook(c.dataset.book,c.dataset.cat,c.dataset.list)});
+
+/* ---------- 탭과 칩 ---------- */
+function chipsHTML(list,cur){return list.map(c=>`<button class="${c===cur?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
+function setChips(k,list,def,row='#chips'){const el=$(row);el.hidden=false;if(!list.includes(chip(k,def)))st.chip[k]=def;el.innerHTML=chipsHTML(list,chip(k,def));el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.chip[k]=b.dataset.c;save();render()}}
+function drawTabs(){$('#tabs').innerHTML=TABS.map(([id,n])=>`<button class="${id===st.tab?'on':''}" data-t="${id}">${n}</button>`).join('')}
+
+async function render(){
+  drawTabs();$('#chips2').hidden=true;$('#chips').hidden=false;
+  if(st.q)return renderSearch();
+  const m=$('#main');m.onchange=null;
+  if(st.tab==='market'){
+    const s=await snap(st.date);const items=s.market||[];const lib=s.library||[];
+    const cats=s.sample?['전체','영유아','유아','초등']:(s.categories||[...new Set(items.map(b=>b.cat))]);
+    setChips('market',[...cats,...(lib.length?['도서관 대출']:[]),'흐름 메모'],cats[0]);const c=chip('market',cats[0]);
+    if(c==='흐름 메모'){const t=upto(MAN.trends);m.innerHTML=`<p class="meta">흐름 메모 · 직접 기록 · ${t.length}개</p><div class="grid wide">${t.map(trendCard).join('')}</div>`;return}
+    if(c==='도서관 대출'){m.innerHTML=`<p class="meta">도서관 정보나루 아동 인기대출 · 최근 30일 · ${lib.length}권</p><div class="grid">${lib.map(libCard).join('')}</div>`;return}
+    const LN={'베스트':'best','신간':'new'};const LD={best:c==='전체'?'교보 인기순·판매량순 + 예스24 그림책 베스트·판매지수를 합친 통합 순위 30권':c==='컬러링북'?'교보·예스24 검색 인기순을 합친 순위 30권':'예스24 분야 베스트 순위와 판매지수 순위를 합친 30권',new:'최근 3개월 안에 나온 책(예스24 분야 신상품) 가운데 판매지수 높은 순, 30~40권'};
+    if(!s.sample)setChips('mlist',Object.keys(LN),'베스트','#chips2');const lk=chip('mlist','베스트');const ln=LN[lk]||'best';
+    const f=s.sample?items.filter(b=>c==='전체'||b.age===c):items.filter(b=>b.cat===c&&(b.list||'best')===ln);
+    const flag=s.sample?'<span class="flag">샘플 · 실제 순위 아님</span>':'';
+    m.innerHTML=(flag?`<p class="meta">${flag}</p>`:'')
+      +(ln==='new'&&c==='전체'?pbmWeekly():'')
+      +(f.length?`<div class="grid">${f.map(b=>marketCard(b,s)).join('')}</div>`:'<div class="empty">이 날짜에는 순위 기록이 없습니다.</div>')
+      +(ln==='new'?pbmSec(c==='전체'?'그림책박물관에 새로 등록된 신간':`그림책박물관 신간 · ${esc(c)}`,pbmBooks(b=>c==='전체'||(PBM_AGE[c]||[]).some(a=>(b['연령별']||[]).includes(a))).slice(0,c==='전체'?40:24),'박물관 등록 순'):'');
+    return}
+  if(st.tab==='me'){
+    const me=MAN.me||{};await Promise.all(IDX.dates.map(snap));
+    const ds=IDX.dates.filter(d=>d<=st.date);const cur=SNAPS[st.date].me||{};
+    const prevD=[...ds].reverse().find(d=>d<st.date&&SNAPS[d].me);const prev=prevD?SNAPS[prevD].me:{};
+    const found=ds.flatMap(d=>(SNAPS[d].me||{}).found||[]);
+    const ment=new Map();for(const x of [...(me.mentions||[]),...ds.flatMap(d=>(SNAPS[d].me||{}).mentions||[])])if(x.url&&!ment.has(x.url))ment.set(x.url,x);
+    const kinds=['전체',...new Set([...ment.values()].map(x=>x.kind))];setChips('me',kinds,'전체');const c=chip('me','전체');
+    const ms=[...ment.values()].filter(x=>c==='전체'||x.kind===c).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    const mk=(SNAPS[st.date].market||[]).filter(b=>b.author&&b.author.includes(me.name||'@@'));
+    const bookBox=b=>{const now=(cur.books||[]).find(x=>x.yes24===b.yes24)||{};const old=(prev.books||[]).find(x=>x.yes24===b.yes24);
+      const diff=old&&now.sales!=null?now.sales-old.sales:null;const f=found.find(x=>x.title===b.title);const id=b.yes24||(f&&f.yes24);
+      const hist=ds.map(d=>[d,((SNAPS[d].me||{}).books||[]).find(x=>x.yes24===b.yes24)]).filter(x=>x[1]);
+      return `<div class="box"><div class="dhead" style="grid-template-columns:96px 1fr"><button class="card" ${id?`data-book="${esc(id)}"`:''}>${thumb(b.title,b.credit||'',y24img(id))}</button>
+      <div><div class="tags"><span class="tag pink">${esc(b.type||'')}</span>${b.status?`<span class="tag">${esc(b.status)}</span>`:''}</div><h3 style="margin-top:6px">${esc(b.title)}</h3>
+      <div class="note">${esc(b.credit||'')} · ${esc(b.publisher||'')}</div>
+      ${b.yes24?`<div class="big">판매지수 ${Number(now.sales||0).toLocaleString()}${diff?` <span class="${diff>0?'up':'down'}">${diff>0?'▲':'▼'}${Math.abs(diff).toLocaleString()}</span>`:''}</div><div class="note">예스24 평점 ${esc(now.rating||'-')} · 리뷰 ${now.reviews??'-'}건</div>`
+        :f?`<div class="big up">서점 등록 확인!</div><div class="note">${esc(f.publisher)} · ${esc(f.pubdate)}</div>`:`<div class="big" style="font-size:15px">서점 등록 기다리는 중</div><div class="note">매일 오전 6시 예스24에서 확인합니다</div>`}
+      </div></div>${hist.length>1?`<div class="spark">${hist.slice(-10).map(h=>`<span>${h[0].slice(5)} <b>${Number(h[1].sales).toLocaleString()}</b></span>`).join('')}</div>`:''}</div>`};
+    m.innerHTML=`<div class="box" style="margin-bottom:16px"><div class="org">그림책 작가</div><h3>${esc(me.name||'')}</h3>${me.profile&&me.profile.intro?`<div style="font-size:14px">${esc(me.profile.intro)}</div>`:''}
+      <div class="row2" style="justify-content:flex-start">${((me.profile||{}).sns||[]).map(x=>link(x.url,x.kind==='instagram'?'인스타그램':'누리집')).join(' ')}</div>
+      ${mk.length?`<div class="now">📈 오늘 예스24 TOP20: ${mk.map(b=>`『${esc(b.title)}』 ${esc(b.cat)} ${b.rank}위`).join(' · ')}</div>`:''}</div>
+      <p class="meta"><b style="color:var(--ink)">내 책</b> · 판매지수 변화는 전날 기록과 비교 · 표지를 누르면 상세</p><div class="grid wide">${(me.books||[]).map(bookBox).join('')}</div>
+      <p class="meta" style="margin-top:28px"><b style="color:var(--ink)">온라인 언급</b> · ${esc(c)} · ${ms.length}건 · 누르면 원문으로 이동</p>
+      ${ms.length?`<div class="grid wide">${ms.map(x=>issueCard({platform:x.kind,kind:'',date:x.date,title:x.title,summary:x.summary,account:x.source,url:x.url,thumb:x.thumb,books:x.book?[x.book]:[]})).join('')}</div>`:'<div class="empty">아직 찾은 언급이 없습니다.</div>'}
+      <p class="note" style="margin-top:20px">매일 오전 6시 자동 확인: 예스24 판매지수·평점·리뷰, 『텃밭놀이터』 서점 등록, 구글 뉴스, 유튜브. 인스타그램·스레드·블로그는 로그인이 필요해 자동으로 못 보므로, 찾은 글 주소를 주시면 카드로 넣습니다.</p>`;
+    return}
+  if(st.tab==='issue'){
+    const all=upto(MAN.issues).filter(x=>x.platform!=='유튜브');
+    const plats=['전체','🔥 논쟁',...['스레드','인스타그램','페이스북','틱톡','유튜브','X','기사'].filter(p=>all.some(x=>x.platform===p))];
+    setChips('issue',plats,'전체');const c=chip('issue','전체');
+    const f=all.filter(x=>c==='전체'||(c==='🔥 논쟁'?x.kind==='논쟁':x.platform===c))
+      .sort((a,b)=>(b.platform==='스레드')-(a.platform==='스레드')||(b.kind==='논쟁')-(a.kind==='논쟁')||String(b.date).localeCompare(String(a.date)));
+    await Promise.all(IDX.dates.map(snap));
+    m.innerHTML=autoBlock('issue','그림책 논란·화제 새 기사')+`<p class="meta">이슈 · ${esc(c)} · ${f.length}건 · 카드를 누르면 원래 게시물로 이동 · 스레드·인스타그램·페이스북·틱톡은 공개된 글과 기사를 조사해 넣음</p>`
+      +(f.length?`<div class="grid wide">${f.map(issueCard).join('')}</div>`:'<div class="empty">이슈가 없습니다.</div>');return}
+  if(st.tab==='pub'){
+    const s=await snap(st.date);const mk=s.market||[];const cats=s.categories||CATS;
+    const books=upto(MAN.books);const pubs=[...new Set([...MAN.publishers,...books.map(b=>b.publisher)])];
+    setChips('pub',['전체',...pubs],'전체');const p=chip('pub','전체');
+    if(p!=='전체'){const pd=(s.publishers||{})[p];const seen=new Set();
+      const r=mk.filter(b=>pubMatch(b.publisher,p)).filter(b=>!seen.has(b.yes24)&&seen.add(b.yes24));
+      const tags=['전체',...MAN.tags,'주제 미분류'];const t=st.chip.pubTag&&tags.includes(st.chip.pubTag)?st.chip.pubTag:'전체';
+      const f=books.filter(b=>pubMatch(b.publisher,p)&&(t==='전체'||(t==='주제 미분류'?!(b.tags||[]).length:(b.tags||[]).includes(t))));
+      const sec=(title,desc,arr,kind)=>`<section style="margin-bottom:30px"><p class="meta"><b style="color:var(--ink);font-size:15px">${title}</b> · ${arr.length}권 · ${desc}</p>${arr.length?`<div class="grid">${arr.map(b=>marketCard(b,s,p+' · 예스24 · '+s.date,kind)).join('')}</div>`:'<div class="empty">자료가 없습니다.</div>'}</section>`;
+      m.innerHTML=(pd?sec(`${esc(p)} 베스트 ${pd.best.length}`,'그림책만 (예스24 유아 분야 + 어린이 그림책) · 최근 10년 출간 중 판매지수 높은 순',pd.best,'pubbest')+sec(`${esc(p)} 신간 ${pd.new.length}`,'그림책만 (예스24 유아 분야 + 어린이 그림책) · 최근 10년 출간 중 출간일 최근 순',pd.new,'new')
+          :'<div class="empty">출판사별 자료를 받는 중입니다. 잠시 뒤 새로고침해 주세요.</div>')
+        +(r.length?sec('이 날짜 시장동향 목록에 오른 책','갈래별 베스트·신간 목록 중',r.slice(0,20)):'')
+        +pbmSec(`${esc(p)} · 그림책박물관 새 등록`,pbmBooks(b=>pubMatch(b['출판사'],p)))
+        +`<section><p class="meta"><b style="color:var(--ink)">직접 기록한 신간·수상작</b> · 주제로 거르기</p><div class="chips" id="tagChips" style="padding:0 0 12px">${chipsHTML(tags,t)}</div>`
+        +(f.length?`<div class="grid">${f.map(bookCard).join('')}</div>`:'<div class="empty">조건에 맞는 카드가 없습니다.</div>')+'</section>';
+      $('#tagChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.chip.pubTag=b.dataset.c;save();render()};return}
+    setChips('pubCat',['전체',...cats,'📊 출판사×갈래 집계'],'전체','#chips2');const c=chip('pubCat','전체');
+    if(c==='📊 출판사×갈래 집계')return renderMatrix(pubs,cats);
+    const r=mk.filter(b=>pubs.some(x=>pubMatch(b.publisher,x))&&(c==='전체'||b.cat===c)&&(b.list||'best')==='best');
+    const tags=['전체',...MAN.tags,'주제 미분류'];const t=st.chip.pubTag&&tags.includes(st.chip.pubTag)?st.chip.pubTag:'전체';
+    const f=books.filter(b=>(p==='전체'||pubMatch(b.publisher,p))&&(t==='전체'||(t==='주제 미분류'?!(b.tags||[]).length:(b.tags||[]).includes(t))));
+    m.innerHTML=`<p class="meta"><b style="color:var(--ink)">${esc(p)}</b> · ${esc(c)} · ${st.date} 예스24 베스트셀러에 오른 레이더 출판사 책 ${r.length}권 · 위에서 출판사를 누르면 그 출판사 베스트 20·신간 20</p>`
+      +(r.length?`<div class="grid">${r.map(b=>marketCard(b,s)).join('')}</div>`:'<div class="empty">이 날짜 순위에 오른 책이 없습니다.</div>')
+      +`<section style="margin-top:30px"><p class="meta"><b style="color:var(--ink)">직접 기록한 신간·수상작</b> · 주제로 거르기</p><div class="chips" id="tagChips" style="padding:0 0 12px">${chipsHTML(tags,t)}</div>`
+      +(f.length?`<div class="grid">${f.map(bookCard).join('')}</div>`:'<div class="empty">조건에 맞는 카드가 없습니다.</div>')+'</section>';
+    $('#tagChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.chip.pubTag=b.dataset.c;save();render()};
+    return}
+  if(st.tab==='author'){
+    const a=upto(MAN.authors);const cats=MAN.author_categories&&MAN.author_categories.length?MAN.author_categories:[];
+    const pnAll=MAN.pub_news||[];setChips('author',['전체',...cats,...(pnAll.length?['📣 출판사 SNS 소식']:[])],'전체');const c=chip('author','전체');
+    if(c==='📣 출판사 SNS 소식'){const by={};for(const x of pnAll)(by[x.author]=by[x.author]||[]).push(x);
+      const names=Object.keys(by).sort((p,q)=>by[q].length-by[p].length);
+      m.innerHTML=`<p class="meta">레이더 출판사의 인스타그램·블로그·누리집에 공개된 소식에서 뽑은 작가 활동 · 작가 ${names.length}명 · ${pnAll.length}건 · 누르면 원문</p><div class="grid wide">${names.map(n=>`<div class="box"><div class="org">${by[n].length}건 · ${esc([...new Set(by[n].map(x=>x.publisher))].join(', '))}</div><h3>${esc(n)}</h3><ul class="list">${by[n].map(x=>`<li><span class="note">${esc(x.date||'')}</span> <span class="tag">${esc(x.kind||'')}</span> <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>${x.summary?`<div class="note">${esc(x.summary)}</div>`:''}</li>`).join('')}</ul></div>`).join('')}</div>`;return}const f=a.filter(x=>c==='전체'||(x.categories||[]).includes(c));
+    await Promise.all(IDX.dates.map(snap));const s=await snap(IDX.dates[IDX.dates.length-1]);const rk=n=>(s.market||[]).filter(b=>b.author&&b.author.includes(n));
+    const desc=(MAN.author_category_desc||{})[c];
+    m.innerHTML=`<p class="meta">작가 분석 · <b style="color:var(--ink)">${esc(c)}</b>${desc?' ('+esc(desc)+')':''} · ${f.length}명 · 웹 기사·출판사·서점 자료로 정리, 근거 없는 칸은 '확인 필요'</p>`+(f.length?`<div class="grid wide">${f.map(x=>authorCard(x,rk(x.name))).join('')}</div>`:'<div class="empty">카드가 없습니다.</div>');return}
+  if(st.tab==='grant'){
+    setChips('grant',['전체','접수 중','예정','마감','✔ 신청 가능'],'전체');const c=chip('grant','전체');const ok=store.get('pba-ok',{});
+    const f=upto(MAN.grants).filter(g=>c==='전체'||(c==='✔ 신청 가능'?ok[g.name]:grantStatus(g)===c)).sort((x,y)=>(x.end||'9999').localeCompare(y.end||'9999'));
+    await Promise.all(IDX.dates.map(snap));
+    m.innerHTML=autoBlock('grant','새로 들어온 지원사업 공고·소식')+`<p class="meta">지원사업 · ${esc(c)} · 오늘 ${TODAY} 기준 D-day · ${f.length}건</p>`+(f.length?`<div class="grid wide">${f.map(grantCard).join('')}</div>`:'<div class="empty">해당하는 지원사업이 없습니다.</div>');
+    m.onchange=e=>{const k=e.target.dataset.ok;if(k==null)return;const o=store.get('pba-ok',{});o[k]=e.target.checked;store.set('pba-ok',o)};return}
+  if(st.tab==='contest'){
+    setChips('contest',['목록','📅 연간 캘린더','🏆 수상 기록 한눈에'],'목록');const c=chip('contest','목록');const f=upto(MAN.contests);
+    await Promise.all(IDX.dates.map(snap));
+    if(c==='목록'){const s=[...f].sort((x,y)=>((x.month??13)-(y.month??13)));m.innerHTML=autoBlock('contest','새로 들어온 공모전 공고·소식')+`<p class="meta">공모전 · ${f.length}건 · 마감 달 순 · 포스터를 누르면 공고 원문</p><div class="grid wide">${s.map(contestCard).join('')}</div>`;return}
+    if(c==='🏆 수상 기록 한눈에'){const ys=[...new Set(f.flatMap(x=>(x.winners||[]).map(w=>w.year)).filter(Boolean))].sort().reverse();
+      m.innerHTML=`<p class="meta">공모전별 최근 수상작 · 연도는 발표 기준</p><div class="tablewrap"><table class="mx"><thead><tr><th>공모전</th>${ys.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>${f.map(x=>`<tr><td>${esc(x.name)}</td>${ys.map(y=>{const w=(x.winners||[]).filter(v=>v.year===y);return `<td style="text-align:left;white-space:normal;min-width:150px">${w.map(v=>`${esc(v.title)}<br><span class="note">${esc(v.author||'')}</span>`).join('<br>')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;return}
+    const now=T0.getMonth()+1;let h='';for(let i=1;i<=12;i++){const l=f.filter(x=>x.month===i);h+=`<div class="mon${i===now?' now':''}"><b>${i}월</b>${l.length?'<ul>'+l.map(x=>`<li>${esc(x.name)}</li>`).join('')+'</ul>':''}</div>`}
+    const u=f.filter(x=>!x.month);h+=`<div class="mon"><b>달 미정</b>${u.length?'<ul>'+u.map(x=>`<li>${esc(x.name)}</li>`).join('')+'</ul>':''}</div>`;
+    m.innerHTML=`<p class="meta">공모전 연간 캘린더 · 마감 달 기준 · 다음 해 준비용</p><div class="cal">${h}</div>`;return}
+  if(st.tab==='news'){
+    const n=upto(MAN.news);setChips('news',['전체','도서전','페스티벌','수상','작가·출판사 뉴스'],'전체');const c=chip('news','전체');
+    const f=n.filter(x=>c==='전체'||x.kind===c);await Promise.all(IDX.dates.map(snap));m.innerHTML=(c==='전체'?autoBlock('news','그림책 행사·수상 새 기사'):'')+`<p class="meta">소식/행사 · ${esc(c)} · ${f.length}건</p>`+(f.length?`<div class="grid wide">${f.map(newsCard).join('')}</div>`:'<div class="empty">소식이 없습니다.</div>');return}
+}
+
+/* ---------- 그림책박물관 (매일 6시, 회원 계정으로 첫 화면만) ---------- */
+let PBM=null;async function pbmData(){if(!PBM){try{PBM=await getJSON('data/pbm.json')}catch(e){PBM={books:{},lists:{},weekly:[],boards:[],seen:{}}}}return PBM}
+function pbmCard(b,badge){if(!b)return '';const who=[b['그림작가'],b['글작가']&&b['글작가']!==b['그림작가']?'글 '+b['글작가']:''].filter(Boolean).join(' · ');
+  return `<button class="card" data-pbm="${esc(b.id)}">${thumb(b.title,who,b.cover)}<div class="shop">${esc(b['출판사']||'')}</div><div class="name">${esc(b.title)}</div>
+  <div class="big new">${badge?esc(badge):esc((b['발행일']||'').slice(0,7).replace('-','.'))+' 출간'}</div>
+  ${(b['주제어']||[]).length?`<div class="tags">${b['주제어'].slice(0,4).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+  <div class="extra">${esc(who)}</div>${(b['추천내역']||[]).length?`<div class="extra">🏅 ${esc(b['추천내역'].join(', '))}</div>`:''}</button>`}
+function openPbm(id){const b=(PBM&&PBM.books||{})[id];if(!b)return;const sh=$('#sheet');$('#veil').hidden=false;document.body.style.overflow='hidden';
+  const row=(k,v)=>v&&(!Array.isArray(v)||v.length)?`<dt>${esc(k)}</dt><dd>${esc(Array.isArray(v)?v.join(', '):v)}</dd>`:'';
+  const para=s=>esc(s||'').replace(/\n/g,'<br>');
+  sh.innerHTML=`<button class="x" aria-label="닫기" onclick="closeBook()">✕</button>
+  <div class="dhead"><div>${thumb(b.title,b['그림작가']||'',b.cover)}</div><div><h2>${esc(b.title)}</h2>
+  <div>${esc(b['그림작가']||'')}${b['글작가']&&b['글작가']!==b['그림작가']?' · 글 '+esc(b['글작가']):''}${b['번역']?' · 옮김 '+esc(b['번역']):''}</div>
+  <div class="note">${esc(b['출판사']||'')}${b['발행일']?' · '+esc(b['발행일']):''}${b['페이지']?' · '+esc(b['페이지']):''}</div>
+  <div class="row2" style="justify-content:flex-start;margin-top:10px"><a class="btn pri" href="${esc(b.url)}" target="_blank" rel="noopener">그림책박물관에서 보기 ↗</a></div></div></div>
+  <dl class="dl" style="margin:16px 0">${row('원서 제목',b['원서제목'])}${row('시리즈',b['시리즈'])}${row('주제어',b['주제어'])}${row('연령',b['연령별'])}${row('추천',b['추천내역'])}${row('수상',b['수상내역'])}${row('박물관 등록일',b['등록일'])}</dl>
+  ${b['책내용']?`<h4 style="margin:18px 0 6px">책 내용</h4><p style="font-size:14px;line-height:1.7">${para(b['책내용'])}${b['책내용'].length>=700?' …':''}</p>`:''}
+  ${b['보도자료']?`<h4 style="margin:18px 0 6px">출판사 보도자료</h4><p style="font-size:14px;line-height:1.7">${para(b['보도자료'])}${b['보도자료'].length>=700?' …':''}</p>`:''}
+  <p class="note">출처: 그림책박물관 (회원 자료, ${esc(b.detail_at||PBM.updated||'')} 확인) · 긴 글은 앞부분만, 전체는 위 단추로</p>`}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-pbm]');if(!c)return;e.preventDefault();openPbm(c.dataset.pbm)});
+/* 기존 탭에 섞는 도우미 */
+const PBM_AGE={'0~3세':['출생~첫돌','첫돌~만2세'],'4~7세':['만3~4세','만5~6세'],'유아그림책':['만3~4세','만5~6세'],'초등그림책':['만7~8세','초등저학년','초등고학년'],'0~100세 그림책':['시니어그림책'],'성인그림책':['성인용 그림책','15~19세']};
+function pbmBooks(fn){const P=PBM||{};const B=P.books||{};return Object.keys(P.seen||{}).map(id=>B[id]).filter(b=>b&&b.title&&(!fn||fn(b)))
+  .sort((a,b)=>String(b['등록일']||'').localeCompare(String(a['등록일']||''))||(+b.id)-(+a.id))}
+function pbmSec(title,arr,extra){return arr.length?`<section style="margin:26px 0"><p class="meta"><b style="color:var(--ink);font-size:15px">📚 ${title}</b> · 그림책박물관 · ${esc((PBM||{}).updated||'')} 확인 · ${arr.length}권${extra?' · '+extra:''}</p><div class="grid">${arr.map(b=>pbmCard(b)).join('')}</div></section>`:''}
+function pbmWeekly(){const P=PBM||{};const w=(P.weekly||[]).filter(x=>(P.books||{})[x.id]);return w.length?`<section style="margin-bottom:26px"><p class="meta"><b style="color:var(--ink);font-size:15px">⭐ 그림책박물관 금주의 그림책</b> · ${esc(w[0].date||'')} 주</p><div class="grid">${w.map(x=>pbmCard(P.books[x.id],'금주의 '+x.kind+'그림책')).join('')}</div></section>`:''}
+function pbmAuto(kind){const l=((PBM||{}).boards||[]).filter(x=>!/독자리뷰|한줄댓글/.test(x.board));
+  const k=x=>/공모|공모전|원고 모집|작품 모집/.test(x.title)?'contest':/지원사업|지원 사업|레지던시|창작지원/.test(x.title)?'grant':'news';
+  return l.filter(x=>k(x)===kind).map(x=>({date:x.date,source:'그림책박물관 '+x.board,url:x.url,title:x.title}))}
+const pbmMatch=(b,title)=>String(b.title||'').replace(/\s/g,'')===String(title||'').replace(/\s/g,'');
+async function renderMatrix(pubs,cats){
+  await Promise.all(IDX.dates.map(snap));
+  const qOf=d=>d.slice(0,4)+' '+Math.ceil(+d.slice(5,7)/3)+'분기';
+  const opts=['이 날짜','최근 7일','최근 30일',...[...new Set(IDX.dates.map(qOf))].sort().reverse(),'전체 기간'];
+  const q=opts.includes(st.chip.period)?st.chip.period:'이 날짜';
+  const back=n=>{const d=new Date(st.date+'T00:00:00');d.setDate(d.getDate()-n);return ymd(d)};
+  const ds=IDX.dates.filter(d=>q==='이 날짜'?d===st.date:q==='최근 7일'?d>back(7)&&d<=st.date:q==='최근 30일'?d>back(30)&&d<=st.date:q==='전체 기간'?true:qOf(d)===q);
+  const seen=new Map();for(const d of ds)for(const b of SNAPS[d].market||[]){const p=pubs.find(x=>pubMatch(b.publisher,x));if(p)seen.set(b.yes24+'|'+b.cat,{p,c:b.cat})}
+  const vals=[...seen.values()];const rows=pubs.filter(p=>vals.some(v=>v.p===p));
+  const cnt=(p,c)=>vals.filter(v=>v.p===p&&v.c===c).length;
+  let h=`<thead><tr><th>출판사</th>${cats.map(c=>`<th>${esc(c)}</th>`).join('')}<th>합계</th></tr></thead><tbody>`;
+  for(const p of rows.sort((a,b)=>vals.filter(v=>v.p===b).length-vals.filter(v=>v.p===a).length)){h+=`<tr><td>${esc(p)}</td>${cats.map(c=>{const n=cnt(p,c);return `<td class="${n?'n'+Math.min(n,3):''}">${n||''}</td>`}).join('')}<td><b>${vals.filter(v=>v.p===p).length}</b></td></tr>`}
+  h+='</tbody>';
+  $('#main').innerHTML=`<div class="toolbar"><label for="qsel">기간</label><select id="qsel">${opts.map(x=>`<option ${x===q?'selected':''}>${esc(x)}</option>`).join('')}</select><span>레이더 출판사 × 갈래 · 기간 안에 예스24 TOP20에 오른 서로 다른 책 수 (${ds.length}일치)</span></div>`
+   +(rows.length?`<div class="tablewrap"><table class="mx">${h}</table></div>`:'<div class="empty">이 기간에 순위에 오른 레이더 출판사 책이 없습니다.</div>');
+  $('#qsel').onchange=e=>{st.chip.period=e.target.value;save();render()}}
+
+async function renderSearch(){
+  $('#chips').hidden=true;const q=st.q.toLowerCase();const hit=o=>JSON.stringify(o).toLowerCase().includes(q);
+  await Promise.all(IDX.dates.map(snap));
+  const seen=new Map();for(const d of IDX.dates){const s=SNAPS[d];for(const b of s.market||[])if(hit({t:b.title,a:b.author,p:b.publisher})){const k=(b.yes24||b.title)+'|'+(b.cat||b.age);const o=seen.get(k);seen.set(k,{b,s,first:o?o.first:d,n:(o?o.n:0)+1})}}
+  const mk=[...seen.values()];const s0=SNAPS[IDX.dates[IDX.dates.length-1]];
+  const G=(name,arr,fn,wide)=>[name,arr.length,`<div class="grid${wide?' wide':''}">${arr.map(fn).join('')}</div>`];
+  const groups=[['시장동향',mk.length,`<div class="grid">${mk.map(x=>marketCard(x.b,x.s,`${x.b.cat||''} · ${x.first}부터 ${x.n}회 기록`)).join('')}</div>`],
+    G('출판사 레이더',MAN.books.filter(hit),bookCard),
+    G('작가 분석',MAN.authors.filter(hit),a=>authorCard(a,(s0.market||[]).filter(b=>b.author&&b.author.includes(a.name))),true),
+    G('지원사업',MAN.grants.filter(hit),grantCard,true),
+    G('공모전',MAN.contests.filter(hit),contestCard,true),
+    G('이슈',(MAN.issues||[]).filter(x=>x.platform!=='유튜브').filter(hit),issueCard,true),
+    G('소식/행사',[...MAN.news.filter(hit),...MAN.trends.filter(hit)],x=>x.kind?newsCard(x):trendCard(x),true)].filter(g=>g[1]);
+  $('#main').innerHTML=`<p class="meta">“${esc(st.q)}” 전체 기간 검색 · ${groups.reduce((s,g)=>s+g[1],0)}건</p>`+(groups.length?'<div class="cmp">'+groups.map(g=>`<section><h2>${g[0]} <small>${g[1]}건</small></h2>${g[2]}</section>`).join('')+'</div>':'<div class="empty">찾는 내용이 없습니다.</div>')}
+
+/* ---------- 날짜 ---------- */
+function drawDate(){const ds=IDX.dates,i=ds.indexOf(st.date);const el=$('#date');el.value=st.date;el.min=ds[0];el.max=ds[ds.length-1];
+  $('#prev').disabled=i<=0;$('#next').disabled=i>=ds.length-1;$('#stored').textContent=`저장 ${ds.length}일 · ${ds[0]} ~ ${ds[ds.length-1]}`}
+function go(d){st.date=d;drawDate();render()}
+$('#prev').onclick=()=>{const i=IDX.dates.indexOf(st.date);if(i>0)go(IDX.dates[i-1])};
+$('#next').onclick=()=>{const i=IDX.dates.indexOf(st.date);if(i<IDX.dates.length-1)go(IDX.dates[i+1])};
+$('#date').onchange=e=>{const v=e.target.value;const c=[...IDX.dates].reverse().find(d=>d<=v)||IDX.dates[0];go(c)};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;st.q='';$('#q').value='';save();render()};
+let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value.trim();render()},200)};
+
+(async()=>{if(window.SITE_LOCK)await unlock();try{[IDX,MAN]=await Promise.all([getJSON('data/index.json'),getJSON('data/manual.json')]);await pbmData()}catch(e){$('#main').innerHTML='<div class="empty">data 폴더를 읽지 못했습니다. 웹 주소로 열거나, 폴더에서 <code>python -m http.server</code> 로 띄워 주세요.</div>';return}
+  try{BOOKCARDS=await getJSON('data/bookcards.json')}catch(e){}
+  if(!IDX.dates.length)IDX.dates=[TODAY];st.date=IDX.dates[IDX.dates.length-1];drawDate();render()})();
+</script>
+
+</body>
+</html>
